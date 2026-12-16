@@ -1,0 +1,8 @@
+**/node_modules
+**/vendor
+**/.git
+backend/.env
+backend/storage/logs/*
+backend/database/database.sqlite
+backend/bootstrap/cache/*.php
+frontend/dist

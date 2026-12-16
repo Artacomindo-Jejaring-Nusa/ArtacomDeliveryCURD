@@ -1,0 +1,24 @@
+# PRD / Internal Spec Documents (never push to GitHub)
+Delivery Tracker - *.md
+
+# Environment files
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+
+# Dependencies & Build outputs
+backend/vendor/
+backend/database/database.sqlite
+backend/storage/logs/*.log
+backend/bootstrap/cache/*.php
+frontend/node_modules/
+frontend/dist/
+
+# Agent tooling
+.agents/
+skills-lock.json
