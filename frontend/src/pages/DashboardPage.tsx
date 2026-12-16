@@ -39,16 +39,16 @@ export function DashboardPage() {
       iconBg: 'bg-[#eff6ff] text-[#1d4ed8]',
     },
     {
-      label: 'Deliver',
+      label: 'Open',
       value: data?.counts.deliver ?? 0,
-      hint: 'Sesuai estimasi',
+      hint: 'Dalam pengiriman',
       icon: Truck,
       iconBg: 'bg-[#fff1e3] text-[#9a3412]',
     },
     {
-      label: 'Delivered',
+      label: 'Closed',
       value: data?.counts.delivered ?? 0,
-      hint: 'Tiba di tujuan',
+      hint: 'Sudah tiba (Delivered)',
       icon: CheckCircle2,
       iconBg: 'bg-[#e7f8ee] text-[#166534]',
     },
@@ -195,7 +195,7 @@ export function DashboardPage() {
                       {data?.late_items.map((item) => (
                         <TableRow key={item.id} className="bg-[#fdf3f2]">
                           <TableCell className="font-semibold text-[#9e2d24]">
-                            {item.reference_no}
+                            {item.reference_no || '-'}
                           </TableCell>
                           <TableCell>
                             <ProjectBadge project={item.project} />
@@ -248,7 +248,7 @@ export function DashboardPage() {
                     <TableBody>
                       {data?.recent_items.map((item) => (
                         <TableRow key={item.id}>
-                          <TableCell className="font-semibold">{item.reference_no}</TableCell>
+                          <TableCell className="font-semibold">{item.reference_no || '-'}</TableCell>
                           <TableCell>
                             <ProjectBadge project={item.project} />
                           </TableCell>

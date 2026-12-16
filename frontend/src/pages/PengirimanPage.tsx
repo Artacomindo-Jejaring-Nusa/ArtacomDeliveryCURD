@@ -42,7 +42,7 @@ import { DeliveryFormDialog } from '@/features/deliveries/DeliveryFormDialog'
 import { useDeliveries, useMarkDelivered } from '@/features/deliveries/hooks'
 import { formatDateShort } from '@/lib/date'
 import type { Delivery } from '@/lib/types'
-import { cn } from '@/lib/utils'
+import { cn, formatRupiah } from '@/lib/utils'
 
 export function PengirimanPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -101,9 +101,10 @@ export function PengirimanPage() {
   })
 
   async function handleMarkDelivered(delivery: Delivery) {
+    const label = delivery.reference_no || delivery.resi_no
     try {
       await markDeliveredMutation.mutateAsync(delivery.id)
-      toast.success(`Pengiriman ${delivery.reference_no} ditandai Delivered.`)
+      toast.success(`Pengiriman ${label} ditandai Closed (Delivered).`)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Gagal memperbarui status.')
     }
@@ -163,8 +164,8 @@ export function PengirimanPage() {
               <SelectContent>
                 <SelectGroup>
                   <SelectItem value="all">Semua Status</SelectItem>
-                  <SelectItem value="deliver">Deliver</SelectItem>
-                  <SelectItem value="delivered">Delivered</SelectItem>
+                  <SelectItem value="deliver">Open (Delivery)</SelectItem>
+                  <SelectItem value="delivered">Closed (Delivered)</SelectItem>
                   <SelectItem value="terlambat">Terlambat</SelectItem>
                 </SelectGroup>
               </SelectContent>
@@ -257,6 +258,7 @@ export function PengirimanPage() {
                     <TableHead>No. Resi</TableHead>
                     <TableHead>Estimasi</TableHead>
                     <TableHead>Tujuan/Kota</TableHead>
+                    <TableHead>Biaya Pengiriman</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Keterangan</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
@@ -265,6 +267,7 @@ export function PengirimanPage() {
                 <TableBody>
                   {items.map((item) => {
                     const isLateRow = item.status === 'DELIVER' && item.is_late
+                    const itemLabel = item.reference_no || item.resi_no
                     return (
                       <TableRow key={item.id} className={cn(isLateRow && 'bg-[#fdf3f2] hover:bg-[#fbece9]/70')}>
                         <TableCell
@@ -273,7 +276,7 @@ export function PengirimanPage() {
                             isLateRow && 'text-[#9e2d24]',
                           )}
                         >
-                          {item.reference_no}
+                          {item.reference_no || '-'}
                         </TableCell>
                         <TableCell>
                           <ProjectBadge project={item.project} />
@@ -288,6 +291,9 @@ export function PengirimanPage() {
                           {formatDateShort(item.estimasi)}
                         </TableCell>
                         <TableCell>{item.tujuan}</TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {formatRupiah(item.shipping_cost)}
+                        </TableCell>
                         <TableCell>
                           <StatusBadge status={item.status} isLate={item.is_late} />
                         </TableCell>
@@ -303,10 +309,10 @@ export function PengirimanPage() {
                                 size="sm"
                                 onClick={() => void handleMarkDelivered(item)}
                                 disabled={markDeliveredMutation.isPending}
-                                title="Tandai Delivered"
+                                title="Tandai Closed (Delivered)"
                               >
                                 <Check />
-                                Tandai Delivered
+                                Tandai Closed
                               </Button>
                             )}
                             <Button
@@ -317,7 +323,7 @@ export function PengirimanPage() {
                                 setEditingDelivery(item)
                                 setFormOpen(true)
                               }}
-                              aria-label={`Ubah ${item.reference_no}`}
+                              aria-label={`Ubah ${itemLabel}`}
                               title="Ubah"
                             >
                               <Pencil />
@@ -328,7 +334,7 @@ export function PengirimanPage() {
                               size="icon"
                               className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                               onClick={() => setDeletingDelivery(item)}
-                              aria-label={`Hapus ${item.reference_no}`}
+                              aria-label={`Hapus ${itemLabel}`}
                               title="Hapus"
                             >
                               <Trash2 />

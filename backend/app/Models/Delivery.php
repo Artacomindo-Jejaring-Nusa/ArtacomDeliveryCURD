@@ -23,6 +23,7 @@ class Delivery extends Model
         'resi_no',
         'estimasi',
         'tujuan',
+        'shipping_cost',
         'status',
         'keterangan',
         'delivered_at',
@@ -32,6 +33,7 @@ class Delivery extends Model
     {
         return [
             'estimasi' => 'date:Y-m-d',
+            'shipping_cost' => 'decimal:2',
             'delivered_at' => 'datetime',
         ];
     }

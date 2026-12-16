@@ -65,7 +65,7 @@ function TvDeliveryRow({
     >
       <div className="col-span-4 flex flex-col gap-1 pr-3">
         <span className="truncate text-[22px] font-bold leading-snug text-[#46566b]">
-          {item.reference_no}
+          {item.reference_no || '-'}
         </span>
         <span className="truncate text-lg font-medium text-muted-foreground">{item.project}</span>
       </div>
@@ -132,9 +132,9 @@ function TvKanbanColumn({
           </div>
         ) : (
           <>
-            {visibleItems.map((item) => (
+            {visibleItems.map((item, idx) => (
               <TvDeliveryRow
-                key={item.reference_no}
+                key={`${item.reference_no ?? ''}-${item.resi_no}-${idx}`}
                 item={item}
                 isDelivered={tone === 'green'}
               />

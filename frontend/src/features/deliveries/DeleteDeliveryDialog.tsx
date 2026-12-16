@@ -22,9 +22,10 @@ export function DeleteDeliveryDialog({ delivery, onOpenChange }: DeleteDeliveryD
 
   async function handleConfirm() {
     if (!delivery) return
+    const label = delivery.reference_no || delivery.resi_no
     try {
       await deleteMutation.mutateAsync(delivery.id)
-      toast.success(`Pengiriman ${delivery.reference_no} berhasil dihapus.`)
+      toast.success(`Pengiriman ${label} berhasil dihapus.`)
       onOpenChange(false)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Gagal menghapus pengiriman.')
@@ -38,8 +39,10 @@ export function DeleteDeliveryDialog({ delivery, onOpenChange }: DeleteDeliveryD
           <AlertDialogTitle>Hapus pengiriman?</AlertDialogTitle>
           <AlertDialogDescription>
             Hapus pengiriman{' '}
-            <span className="font-semibold text-foreground">{delivery?.reference_no}</span>? Data
-            tidak akan tampil lagi di aplikasi dan TV.
+            <span className="font-semibold text-foreground">
+              {delivery?.reference_no || delivery?.resi_no}
+            </span>
+            ? Data tidak akan tampil lagi di aplikasi dan TV.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

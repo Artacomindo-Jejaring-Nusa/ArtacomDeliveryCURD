@@ -11,9 +11,9 @@ export function StatusBadge({ status, isLate = false }: StatusBadgeProps) {
     return <Badge variant="terlambat">Terlambat</Badge>
   }
   if (status === 'DELIVERED') {
-    return <Badge variant="delivered">Delivered</Badge>
+    return <Badge variant="delivered">Closed</Badge>
   }
-  return <Badge variant="deliver">Deliver</Badge>
+  return <Badge variant="deliver">Open</Badge>
 }
 
 export function ProjectBadge({ project }: { project: string }) {

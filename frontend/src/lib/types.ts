@@ -2,11 +2,12 @@ export type DeliveryStatus = 'DELIVER' | 'DELIVERED'
 
 export interface Delivery {
   id: number
-  reference_no: string
+  reference_no: string | null
   project: string
   resi_no: string
   estimasi: string
   tujuan: string
+  shipping_cost: number | null
   status: DeliveryStatus
   is_late: boolean
   keterangan: string | null
@@ -14,11 +15,12 @@ export interface Delivery {
 }
 
 export interface DeliveryFormPayload {
-  reference_no: string
+  reference_no?: string | null
   project: string
   resi_no: string
   estimasi: string
   tujuan: string
+  shipping_cost?: number | null
   status?: DeliveryStatus
   keterangan?: string | null
 }
@@ -65,7 +67,7 @@ export interface SummaryResponse {
 }
 
 export interface TvDeliveryItem {
-  reference_no: string
+  reference_no: string | null
   project: string
   tujuan: string
   resi_no: string

@@ -34,13 +34,19 @@ import type { Delivery } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const deliverySchema = z.object({
-  reference_no: z.string().trim().min(1, 'No. Referensi wajib diisi.').max(50, 'Maksimal 50 karakter.'),
+  reference_no: z.string().trim().max(50, 'Maksimal 50 karakter.').optional(),
   project: z.string().trim().min(1, 'Project wajib diisi.').max(100, 'Maksimal 100 karakter.'),
   resi_no: z.string().trim().min(1, 'No. Resi wajib diisi.').max(100, 'Maksimal 100 karakter.'),
-  estimasi: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Estimasi wajib dipilih.'),
+  estimasi: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Estimasi wajib dipilih.'),
   tujuan: z.string().trim().min(1, 'Tujuan/Kota wajib diisi.').max(150, 'Maksimal 150 karakter.'),
+  shipping_cost: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === '' || (!Number.isNaN(Number(val)) && Number(val) >= 0),
+      'Biaya pengiriman harus angka >= 0.',
+    )
+    .optional(),
   status: z.enum(['DELIVER', 'DELIVERED']),
   keterangan: z.string().max(500, 'Maksimal 500 karakter.').optional(),
 })
@@ -59,6 +65,7 @@ const emptyValues: FormValues = {
   resi_no: '',
   estimasi: '',
   tujuan: '',
+  shipping_cost: '',
   status: 'DELIVER',
   keterangan: '',
 }
@@ -78,11 +85,12 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
     if (!open) return
     if (delivery) {
       form.reset({
-        reference_no: delivery.reference_no,
+        reference_no: delivery.reference_no ?? '',
         project: delivery.project,
         resi_no: delivery.resi_no,
         estimasi: delivery.estimasi,
         tujuan: delivery.tujuan,
+        shipping_cost: delivery.shipping_cost !== null ? String(delivery.shipping_cost) : '',
         status: delivery.status,
         keterangan: delivery.keterangan ?? '',
       })
@@ -93,17 +101,26 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
 
   async function onSubmit(values: FormValues) {
     try {
+      const parsedCost =
+        values.shipping_cost && values.shipping_cost.trim() !== ''
+          ? Number(values.shipping_cost.trim())
+          : null
+
       const payload = {
         ...values,
+        reference_no: values.reference_no?.trim() ? values.reference_no.trim() : null,
+        shipping_cost: parsedCost,
         keterangan: values.keterangan?.trim() ? values.keterangan.trim() : null,
       }
 
+      const displayLabel = payload.reference_no || payload.resi_no
+
       if (delivery) {
         await updateMutation.mutateAsync({ id: delivery.id, payload })
-        toast.success(`Pengiriman ${values.reference_no} berhasil diperbarui.`)
+        toast.success(`Pengiriman ${displayLabel} berhasil diperbarui.`)
       } else {
         await createMutation.mutateAsync(payload)
-        toast.success(`Pengiriman ${values.reference_no} berhasil ditambahkan.`)
+        toast.success(`Pengiriman ${displayLabel} berhasil ditambahkan.`)
       }
       onOpenChange(false)
     } catch (error) {
@@ -134,12 +151,10 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="reference_no">
-                No. Referensi <span className="text-destructive">*</span>
-              </Label>
+              <Label htmlFor="reference_no">No. Referensi</Label>
               <Input
                 id="reference_no"
-                placeholder="Contoh: SPK-261215-013"
+                placeholder="Contoh: SPK-261215-013 (opsional)"
                 aria-invalid={Boolean(errors.reference_no)}
                 {...form.register('reference_no')}
               />
@@ -242,6 +257,22 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
             </div>
 
             <div className="flex flex-col gap-1.5">
+              <Label htmlFor="shipping_cost">Biaya Pengiriman (Rp)</Label>
+              <Input
+                id="shipping_cost"
+                type="number"
+                min={0}
+                step="1"
+                placeholder="Contoh: 150000"
+                aria-invalid={Boolean(errors.shipping_cost)}
+                {...form.register('shipping_cost')}
+              />
+              {errors.shipping_cost && (
+                <p className="text-xs text-destructive">{errors.shipping_cost.message}</p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
               <Label>
                 Status <span className="text-destructive">*</span>
               </Label>
@@ -255,8 +286,8 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
                     </SelectTrigger>
                     <SelectContent>
                       <SelectGroup>
-                        <SelectItem value="DELIVER">Deliver</SelectItem>
-                        <SelectItem value="DELIVERED">Delivered</SelectItem>
+                        <SelectItem value="DELIVER">Open (Delivery)</SelectItem>
+                        <SelectItem value="DELIVERED">Closed (Delivered)</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -282,7 +313,7 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
           </div>
 
           <p className="text-xs text-muted-foreground">
-            * Wajib diisi. Status awal pengiriman adalah Deliver.
+            * Wajib diisi. Status awal pengiriman adalah Open (Delivery).
           </p>
 
           <DialogFooter>

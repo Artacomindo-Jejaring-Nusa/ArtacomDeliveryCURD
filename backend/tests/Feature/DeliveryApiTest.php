@@ -41,6 +41,7 @@ class DeliveryApiTest extends TestCase
             'resi_no' => '  JNE001  ',
             'estimasi' => '2026-12-18',
             'tujuan' => '  Bekasi  ',
+            'shipping_cost' => 150000,
             'keterangan' => '  Catatan tes  ',
         ]);
 
@@ -51,11 +52,35 @@ class DeliveryApiTest extends TestCase
                 'resi_no' => 'JNE001',
                 'estimasi' => '2026-12-18',
                 'tujuan' => 'Bekasi',
+                'shipping_cost' => 150000,
                 'status' => 'DELIVER',
                 'is_late' => false,
                 'keterangan' => 'Catatan tes',
                 'delivered_at' => null,
             ]);
+    }
+
+    public function test_reference_no_is_optional_and_multiple_empty_references_are_allowed(): void
+    {
+        $this->postJson('/api/deliveries', [
+            'reference_no' => '',
+            'project' => 'Alfa',
+            'resi_no' => 'JNE-OPT-1',
+            'estimasi' => '2026-12-18',
+            'tujuan' => 'Bekasi',
+        ])->assertCreated()
+            ->assertJsonPath('reference_no', null)
+            ->assertJsonPath('shipping_cost', null);
+
+        $this->postJson('/api/deliveries', [
+            'project' => 'FTTH',
+            'resi_no' => 'JNE-OPT-2',
+            'estimasi' => '2026-12-19',
+            'tujuan' => 'Bandung',
+            'shipping_cost' => 275000,
+        ])->assertCreated()
+            ->assertJsonPath('reference_no', null)
+            ->assertJsonPath('shipping_cost', 275000);
     }
 
     public function test_validation_returns_422_with_standard_error_shape(): void
@@ -236,6 +261,7 @@ class DeliveryApiTest extends TestCase
 
         $firstDeliver = $response->json('deliver.items.0');
         $this->assertArrayNotHasKey('id', $firstDeliver);
+        $this->assertArrayNotHasKey('shipping_cost', $firstDeliver);
         $this->assertArrayHasKey('keterangan', $firstDeliver);
     }
 

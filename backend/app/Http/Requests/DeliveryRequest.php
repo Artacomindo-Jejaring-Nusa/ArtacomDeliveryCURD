@@ -22,8 +22,14 @@ class DeliveryRequest extends FormRequest
         foreach (['reference_no', 'project', 'resi_no', 'tujuan', 'keterangan'] as $field) {
             if ($this->has($field) && is_string($this->input($field))) {
                 $value = trim($this->input($field));
-                $trimmed[$field] = ($field === 'keterangan' && $value === '') ? null : $value;
+                $trimmed[$field] = in_array($field, ['reference_no', 'keterangan'], true) && $value === ''
+                    ? null
+                    : $value;
             }
+        }
+
+        if ($this->has('shipping_cost') && $this->input('shipping_cost') === '') {
+            $trimmed['shipping_cost'] = null;
         }
 
         if ($this->has('status') && is_string($this->input('status'))) {
@@ -41,7 +47,7 @@ class DeliveryRequest extends FormRequest
 
         return [
             'reference_no' => [
-                'required',
+                'nullable',
                 'string',
                 'max:50',
                 Rule::unique('deliveries', 'reference_no')
@@ -52,6 +58,7 @@ class DeliveryRequest extends FormRequest
             'resi_no' => ['required', 'string', 'max:100'],
             'estimasi' => ['required', 'date_format:Y-m-d'],
             'tujuan' => ['required', 'string', 'max:150'],
+            'shipping_cost' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             'status' => ['nullable', Rule::in([Delivery::STATUS_DELIVER, Delivery::STATUS_DELIVERED])],
             'keterangan' => ['nullable', 'string', 'max:500'],
         ];
@@ -60,7 +67,6 @@ class DeliveryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'reference_no.required' => 'No. Referensi wajib diisi.',
             'reference_no.max' => 'No. Referensi maksimal 50 karakter.',
             'reference_no.unique' => 'No. Referensi sudah digunakan.',
             'project.required' => 'Project wajib diisi.',
@@ -71,6 +77,9 @@ class DeliveryRequest extends FormRequest
             'estimasi.date_format' => 'Format estimasi harus YYYY-MM-DD.',
             'tujuan.required' => 'Tujuan/Kota wajib diisi.',
             'tujuan.max' => 'Tujuan/Kota maksimal 150 karakter.',
+            'shipping_cost.numeric' => 'Biaya pengiriman harus berupa angka.',
+            'shipping_cost.min' => 'Biaya pengiriman tidak boleh negatif.',
+            'shipping_cost.max' => 'Biaya pengiriman melebihi batas maksimum.',
             'status.in' => 'Status harus DELIVER atau DELIVERED.',
             'keterangan.max' => 'Keterangan maksimal 500 karakter.',
         ];
