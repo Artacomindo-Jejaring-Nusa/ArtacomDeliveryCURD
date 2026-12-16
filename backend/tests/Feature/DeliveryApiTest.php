@@ -236,7 +236,7 @@ class DeliveryApiTest extends TestCase
 
         $firstDeliver = $response->json('deliver.items.0');
         $this->assertArrayNotHasKey('id', $firstDeliver);
-        $this->assertArrayNotHasKey('keterangan', $firstDeliver);
+        $this->assertArrayHasKey('keterangan', $firstDeliver);
     }
 
     public function test_summary_endpoint_returns_counts_chart_and_tables(): void

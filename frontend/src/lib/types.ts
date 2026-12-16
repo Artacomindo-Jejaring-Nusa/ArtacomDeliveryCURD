@@ -71,6 +71,7 @@ export interface TvDeliveryItem {
   resi_no: string
   estimasi: string
   is_late: boolean
+  keterangan: string | null
 }
 
 export interface TvDeliveriesResponse {

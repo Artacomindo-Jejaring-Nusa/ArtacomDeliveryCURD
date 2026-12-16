@@ -49,7 +49,13 @@ function TvColumnTableHeader() {
   )
 }
 
-function TvDeliveryRow({ item }: { item: TvDeliveryItem }) {
+function TvDeliveryRow({
+  item,
+  isDelivered,
+}: {
+  item: TvDeliveryItem
+  isDelivered: boolean
+}) {
   return (
     <div
       className={cn(
@@ -71,7 +77,7 @@ function TvDeliveryRow({ item }: { item: TvDeliveryItem }) {
         <span className="truncate text-xl font-semibold text-[#46566b]">{item.resi_no}</span>
       </div>
 
-      <div className="col-span-3 flex flex-col items-start gap-1.5">
+      <div className="col-span-3 flex flex-col items-start gap-1">
         <span
           className={cn(
             'text-[22px] font-semibold leading-snug',
@@ -85,6 +91,14 @@ function TvDeliveryRow({ item }: { item: TvDeliveryItem }) {
             Terlambat
           </span>
         )}
+        {isDelivered && (
+          <span className="inline-flex items-center rounded-md bg-[#e7f8ee] px-2.5 py-0.5 text-base font-semibold text-[#166534]">
+            Redy To Install
+          </span>
+        )}
+        <span className="line-clamp-2 text-base font-medium text-[#46566b]">
+          {item.keterangan?.trim() || '-'}
+        </span>
       </div>
     </div>
   )
@@ -119,7 +133,11 @@ function TvKanbanColumn({
         ) : (
           <>
             {visibleItems.map((item) => (
-              <TvDeliveryRow key={item.reference_no} item={item} />
+              <TvDeliveryRow
+                key={item.reference_no}
+                item={item}
+                isDelivered={tone === 'green'}
+              />
             ))}
             {hiddenCount > 0 && (
               <div className="mt-auto border-t border-border bg-muted/30 px-7 py-3 text-base font-semibold text-muted-foreground">

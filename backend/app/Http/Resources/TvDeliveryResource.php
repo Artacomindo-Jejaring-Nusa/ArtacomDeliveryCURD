@@ -20,6 +20,7 @@ class TvDeliveryResource extends JsonResource
             'resi_no' => $this->resi_no,
             'estimasi' => $this->estimasi?->format('Y-m-d'),
             'is_late' => $this->is_late,
+            'keterangan' => $this->keterangan,
         ];
     }
 }
