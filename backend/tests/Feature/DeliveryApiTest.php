@@ -195,6 +195,9 @@ class DeliveryApiTest extends TestCase
         $this->deleteJson("/api/deliveries/{$delivery->id}")
             ->assertNoContent();
 
+        $this->deleteJson("/api/deliveries/{$delivery->id}")
+            ->assertNoContent();
+
         $this->getJson("/api/deliveries/{$delivery->id}")->assertNotFound();
         $this->getJson('/api/deliveries')->assertOk()->assertJsonCount(0, 'data');
 

@@ -128,9 +128,16 @@ class DeliveryController extends Controller
         return new DeliveryResource($delivery->fresh());
     }
 
-    public function destroy(Delivery $delivery): Response
+    public function destroy(int $delivery): Response
     {
-        $delivery->delete();
+        $record = Delivery::withTrashed()->find($delivery);
+        if (! $record) {
+            abort(404, 'Data pengiriman tidak ditemukan.');
+        }
+
+        if (! $record->trashed()) {
+            $record->delete();
+        }
 
         return response()->noContent();
     }

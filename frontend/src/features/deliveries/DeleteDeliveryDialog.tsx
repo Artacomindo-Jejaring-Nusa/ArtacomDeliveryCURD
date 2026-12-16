@@ -21,7 +21,7 @@ export function DeleteDeliveryDialog({ delivery, onOpenChange }: DeleteDeliveryD
   const deleteMutation = useDeleteDelivery()
 
   async function handleConfirm() {
-    if (!delivery) return
+    if (!delivery || deleteMutation.isPending) return
     const label = delivery.reference_no || delivery.resi_no
     try {
       await deleteMutation.mutateAsync(delivery.id)
@@ -33,7 +33,13 @@ export function DeleteDeliveryDialog({ delivery, onOpenChange }: DeleteDeliveryD
   }
 
   return (
-    <AlertDialog open={Boolean(delivery)} onOpenChange={onOpenChange}>
+    <AlertDialog
+      open={Boolean(delivery)}
+      onOpenChange={(open) => {
+        if (!open && deleteMutation.isPending) return
+        onOpenChange(open)
+      }}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Hapus pengiriman?</AlertDialogTitle>
@@ -47,7 +53,13 @@ export function DeleteDeliveryDialog({ delivery, onOpenChange }: DeleteDeliveryD
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deleteMutation.isPending}>Batal</AlertDialogCancel>
-          <AlertDialogAction onClick={handleConfirm} disabled={deleteMutation.isPending}>
+          <AlertDialogAction
+            onClick={(event) => {
+              event.preventDefault()
+              void handleConfirm()
+            }}
+            disabled={deleteMutation.isPending}
+          >
             {deleteMutation.isPending ? 'Menghapus...' : 'Hapus'}
           </AlertDialogAction>
         </AlertDialogFooter>
