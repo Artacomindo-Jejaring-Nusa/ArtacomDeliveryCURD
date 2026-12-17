@@ -122,11 +122,11 @@ function TvKanbanColumn({
   items: TvDeliveryItem[]
 }) {
   return (
-    <section className="flex flex-col overflow-hidden rounded-[20px] border border-[#dee5ed] bg-card">
+    <section className="flex min-h-0 flex-col overflow-hidden rounded-[20px] border border-[#dee5ed] bg-card">
       <TvColumnHeader title={title} subtitle={subtitle} count={count} tone={tone} />
       <TvColumnTableHeader />
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {items.length === 0 ? (
           <div className="flex flex-1 items-center justify-center py-20 text-lg font-medium text-muted-foreground 2xl:text-xl">
             Tidak ada pengiriman
@@ -158,7 +158,7 @@ export function TvPage() {
   const generatedTime = data?.generated_at ? formatTimeShortWib(data.generated_at) : '--:--'
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[#f5f7fa] px-6 py-5 text-[#142033] 2xl:px-10 2xl:py-7">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#f5f7fa] px-6 py-5 text-[#142033] 2xl:px-10 2xl:py-7">
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -191,7 +191,7 @@ export function TvPage() {
       </header>
 
       {/* Two Kanban Columns */}
-      <main className="my-5 grid flex-1 grid-cols-1 gap-5 lg:grid-cols-2 2xl:gap-7">
+      <main className="my-5 grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-2 2xl:gap-7">
         <TvKanbanColumn
           title="Dalam perjalanan"
           subtitle={`${data?.deliver.late_count ?? 0} pengiriman terlambat`}
