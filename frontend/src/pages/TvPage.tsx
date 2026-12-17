@@ -10,9 +10,6 @@ import {
 import type { TvDeliveryItem } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-const MAX_VISIBLE_ROWS = 4
-const ROTATE_INTERVAL_MS = 6_000
-
 function TvColumnHeader({
   title,
   subtitle,
@@ -124,66 +121,24 @@ function TvKanbanColumn({
   tone: 'blue' | 'green'
   items: TvDeliveryItem[]
 }) {
-  const pageCount = Math.max(1, Math.ceil(items.length / MAX_VISIBLE_ROWS))
-  const [page, setPage] = useState(0)
-
-  useEffect(() => {
-    setPage(0)
-  }, [items.length])
-
-  useEffect(() => {
-    if (pageCount <= 1) return
-    const timer = window.setInterval(() => {
-      setPage((prev) => (prev + 1) % pageCount)
-    }, ROTATE_INTERVAL_MS)
-    return () => window.clearInterval(timer)
-  }, [pageCount])
-
-  const currentPage = page % pageCount
-  const visibleItems = items.slice(
-    currentPage * MAX_VISIBLE_ROWS,
-    currentPage * MAX_VISIBLE_ROWS + MAX_VISIBLE_ROWS,
-  )
-
   return (
     <section className="flex flex-col overflow-hidden rounded-[20px] border border-[#dee5ed] bg-card">
       <TvColumnHeader title={title} subtitle={subtitle} count={count} tone={tone} />
       <TvColumnTableHeader />
 
       <div className="flex flex-1 flex-col">
-        {visibleItems.length === 0 ? (
+        {items.length === 0 ? (
           <div className="flex flex-1 items-center justify-center py-20 text-lg font-medium text-muted-foreground 2xl:text-xl">
             Tidak ada pengiriman
           </div>
         ) : (
-          <>
-            {visibleItems.map((item, idx) => (
-              <TvDeliveryRow
-                key={`${item.reference_no ?? ''}-${item.resi_no}-${idx}`}
-                item={item}
-                isDelivered={tone === 'green'}
-              />
-            ))}
-            {pageCount > 1 && (
-              <div className="mt-auto flex items-center justify-between border-t border-border bg-muted/30 px-5 py-3 text-sm font-semibold text-muted-foreground 2xl:px-7 2xl:text-base">
-                <span>
-                  Menampilkan {currentPage * MAX_VISIBLE_ROWS + 1}–
-                  {Math.min((currentPage + 1) * MAX_VISIBLE_ROWS, items.length)} dari {items.length}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {Array.from({ length: pageCount }, (_, idx) => (
-                    <span
-                      key={idx}
-                      className={cn(
-                        'h-2 rounded-full transition-all',
-                        idx === currentPage ? 'w-5 bg-[#19459c]' : 'w-2 bg-[#c3ccd8]',
-                      )}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </>
+          items.map((item, idx) => (
+            <TvDeliveryRow
+              key={`${item.reference_no ?? ''}-${item.resi_no}-${idx}`}
+              item={item}
+              isDelivered={tone === 'green'}
+            />
+          ))
         )}
       </div>
     </section>
