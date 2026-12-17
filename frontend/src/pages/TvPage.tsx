@@ -11,6 +11,7 @@ import type { TvDeliveryItem } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 const MAX_VISIBLE_ROWS = 4
+const ROTATE_INTERVAL_MS = 6_000
 
 function TvColumnHeader({
   title,
@@ -123,8 +124,26 @@ function TvKanbanColumn({
   tone: 'blue' | 'green'
   items: TvDeliveryItem[]
 }) {
-  const visibleItems = items.slice(0, MAX_VISIBLE_ROWS)
-  const hiddenCount = Math.max(0, items.length - visibleItems.length)
+  const pageCount = Math.max(1, Math.ceil(items.length / MAX_VISIBLE_ROWS))
+  const [page, setPage] = useState(0)
+
+  useEffect(() => {
+    setPage(0)
+  }, [items.length])
+
+  useEffect(() => {
+    if (pageCount <= 1) return
+    const timer = window.setInterval(() => {
+      setPage((prev) => (prev + 1) % pageCount)
+    }, ROTATE_INTERVAL_MS)
+    return () => window.clearInterval(timer)
+  }, [pageCount])
+
+  const currentPage = page % pageCount
+  const visibleItems = items.slice(
+    currentPage * MAX_VISIBLE_ROWS,
+    currentPage * MAX_VISIBLE_ROWS + MAX_VISIBLE_ROWS,
+  )
 
   return (
     <section className="flex flex-col overflow-hidden rounded-[20px] border border-[#dee5ed] bg-card">
@@ -145,9 +164,23 @@ function TvKanbanColumn({
                 isDelivered={tone === 'green'}
               />
             ))}
-            {hiddenCount > 0 && (
-              <div className="mt-auto border-t border-border bg-muted/30 px-5 py-3 text-sm font-semibold text-muted-foreground 2xl:px-7 2xl:text-base">
-                +{hiddenCount} lainnya
+            {pageCount > 1 && (
+              <div className="mt-auto flex items-center justify-between border-t border-border bg-muted/30 px-5 py-3 text-sm font-semibold text-muted-foreground 2xl:px-7 2xl:text-base">
+                <span>
+                  Menampilkan {currentPage * MAX_VISIBLE_ROWS + 1}–
+                  {Math.min((currentPage + 1) * MAX_VISIBLE_ROWS, items.length)} dari {items.length}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {Array.from({ length: pageCount }, (_, idx) => (
+                    <span
+                      key={idx}
+                      className={cn(
+                        'h-2 rounded-full transition-all',
+                        idx === currentPage ? 'w-5 bg-[#19459c]' : 'w-2 bg-[#c3ccd8]',
+                      )}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </>
@@ -179,7 +212,7 @@ export function TvPage() {
             Delivery Tracker
           </h1>
           <p className="mt-0.5 text-base font-medium text-[#46566b] 2xl:text-xl">
-            Cuplikan · {totalSnapshot} pengiriman
+            Cuplikan · Tampilan TV · {totalSnapshot} pengiriman
           </p>
         </div>
 
