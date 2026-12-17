@@ -23,6 +23,7 @@ class Delivery extends Model
         'resi_no',
         'estimasi',
         'tujuan',
+        'pic',
         'shipping_cost',
         'status',
         'keterangan',

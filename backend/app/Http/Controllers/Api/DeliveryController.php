@@ -33,7 +33,8 @@ class DeliveryController extends Controller
             $query->where(function ($sub) use ($like): void {
                 $sub->whereRaw('LOWER(reference_no) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(resi_no) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(tujuan) LIKE ?', [$like]);
+                    ->orWhereRaw('LOWER(tujuan) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(pic) LIKE ?', [$like]);
             });
         }
 

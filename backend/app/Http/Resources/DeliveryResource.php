@@ -20,6 +20,7 @@ class DeliveryResource extends JsonResource
             'resi_no' => $this->resi_no,
             'estimasi' => $this->estimasi?->format('Y-m-d'),
             'tujuan' => $this->tujuan,
+            'pic' => $this->pic,
             'shipping_cost' => $this->shipping_cost !== null ? (float) $this->shipping_cost : null,
             'status' => $this->status,
             'is_late' => $this->is_late,

@@ -19,10 +19,10 @@ class DeliveryRequest extends FormRequest
     {
         $trimmed = [];
 
-        foreach (['reference_no', 'project', 'resi_no', 'tujuan', 'keterangan'] as $field) {
+        foreach (['reference_no', 'project', 'resi_no', 'tujuan', 'pic', 'keterangan'] as $field) {
             if ($this->has($field) && is_string($this->input($field))) {
                 $value = trim($this->input($field));
-                $trimmed[$field] = in_array($field, ['reference_no', 'keterangan'], true) && $value === ''
+                $trimmed[$field] = in_array($field, ['reference_no', 'pic', 'keterangan'], true) && $value === ''
                     ? null
                     : $value;
             }
@@ -58,6 +58,7 @@ class DeliveryRequest extends FormRequest
             'resi_no' => ['required', 'string', 'max:100'],
             'estimasi' => ['required', 'date_format:Y-m-d'],
             'tujuan' => ['required', 'string', 'max:150'],
+            'pic' => ['nullable', 'string', 'max:100'],
             'shipping_cost' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             'status' => ['nullable', Rule::in([Delivery::STATUS_DELIVER, Delivery::STATUS_DELIVERED])],
             'keterangan' => ['nullable', 'string', 'max:500'],
@@ -77,6 +78,7 @@ class DeliveryRequest extends FormRequest
             'estimasi.date_format' => 'Format estimasi harus YYYY-MM-DD.',
             'tujuan.required' => 'Tujuan/Kota wajib diisi.',
             'tujuan.max' => 'Tujuan/Kota maksimal 150 karakter.',
+            'pic.max' => 'PIC maksimal 100 karakter.',
             'shipping_cost.numeric' => 'Biaya pengiriman harus berupa angka.',
             'shipping_cost.min' => 'Biaya pengiriman tidak boleh negatif.',
             'shipping_cost.max' => 'Biaya pengiriman melebihi batas maksimum.',

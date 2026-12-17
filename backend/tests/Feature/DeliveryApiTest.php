@@ -41,6 +41,7 @@ class DeliveryApiTest extends TestCase
             'resi_no' => '  JNE001  ',
             'estimasi' => '2026-12-18',
             'tujuan' => '  Bekasi  ',
+            'pic' => '  Budi Santoso  ',
             'shipping_cost' => 150000,
             'keterangan' => '  Catatan tes  ',
         ]);
@@ -52,6 +53,7 @@ class DeliveryApiTest extends TestCase
                 'resi_no' => 'JNE001',
                 'estimasi' => '2026-12-18',
                 'tujuan' => 'Bekasi',
+                'pic' => 'Budi Santoso',
                 'shipping_cost' => 150000,
                 'status' => 'DELIVER',
                 'is_late' => false,

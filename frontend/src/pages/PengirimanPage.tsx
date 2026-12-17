@@ -4,6 +4,7 @@ import { id as idLocale } from 'date-fns/locale'
 import {
   CalendarIcon,
   Check,
+  MoreHorizontal,
   PackageOpen,
   Pencil,
   Plus,
@@ -18,6 +19,14 @@ import { ProjectBadge, StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Card, CardContent } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
@@ -146,7 +155,7 @@ export function PengirimanPage() {
               <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Cari No. Referensi, Resi, Kota..."
+                placeholder="Cari Referensi, Resi, Kota, PIC..."
                 className="pl-9"
               />
             </div>
@@ -258,6 +267,7 @@ export function PengirimanPage() {
                     <TableHead>No. Resi</TableHead>
                     <TableHead>Estimasi</TableHead>
                     <TableHead>Tujuan/Kota</TableHead>
+                    <TableHead>PIC</TableHead>
                     <TableHead>Biaya Pengiriman</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Keterangan</TableHead>
@@ -291,55 +301,62 @@ export function PengirimanPage() {
                           {formatDateShort(item.estimasi)}
                         </TableCell>
                         <TableCell>{item.tujuan}</TableCell>
+                        <TableCell className="whitespace-nowrap">{item.pic || '-'}</TableCell>
                         <TableCell className="whitespace-nowrap">
                           {formatRupiah(item.shipping_cost)}
                         </TableCell>
                         <TableCell>
                           <StatusBadge status={item.status} isLate={item.is_late} />
                         </TableCell>
-                        <TableCell className="max-w-[220px] truncate text-muted-foreground">
+                        <TableCell className="max-w-[200px] truncate text-muted-foreground">
                           {item.keterangan || '-'}
                         </TableCell>
-                        <TableCell>
-                          <div className="flex items-center justify-end gap-1">
-                            {item.status !== 'DELIVERED' && (
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
                               <Button
                                 type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => void handleMarkDelivered(item)}
-                                disabled={markDeliveredMutation.isPending}
-                                title="Tandai Closed (Delivered)"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Aksi ${itemLabel}`}
+                                title="Aksi"
                               >
-                                <Check />
-                                Tandai Closed
+                                <MoreHorizontal />
                               </Button>
-                            )}
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => {
-                                setEditingDelivery(item)
-                                setFormOpen(true)
-                              }}
-                              aria-label={`Ubah ${itemLabel}`}
-                              title="Ubah"
-                            >
-                              <Pencil />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                              onClick={() => setDeletingDelivery(item)}
-                              aria-label={`Hapus ${itemLabel}`}
-                              title="Hapus"
-                            >
-                              <Trash2 />
-                            </Button>
-                          </div>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuGroup>
+                                {item.status !== 'DELIVERED' && (
+                                  <DropdownMenuItem
+                                    onSelect={() => void handleMarkDelivered(item)}
+                                    disabled={markDeliveredMutation.isPending}
+                                  >
+                                    <Check />
+                                    Tandai Closed
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem
+                                  onSelect={() => {
+                                    setEditingDelivery(item)
+                                    setFormOpen(true)
+                                  }}
+                                >
+                                  <Pencil />
+                                  Ubah
+                                </DropdownMenuItem>
+                              </DropdownMenuGroup>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuGroup>
+                                <DropdownMenuItem
+                                  variant="destructive"
+                                  onSelect={() => setDeletingDelivery(item)}
+                                >
+                                  <Trash2 />
+                                  Hapus
+                                </DropdownMenuItem>
+                              </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </TableCell>
                       </TableRow>
                     )

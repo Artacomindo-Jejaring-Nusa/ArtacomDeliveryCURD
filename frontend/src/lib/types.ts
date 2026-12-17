@@ -7,6 +7,7 @@ export interface Delivery {
   resi_no: string
   estimasi: string
   tujuan: string
+  pic: string | null
   shipping_cost: number | null
   status: DeliveryStatus
   is_late: boolean
@@ -20,6 +21,7 @@ export interface DeliveryFormPayload {
   resi_no: string
   estimasi: string
   tujuan: string
+  pic?: string | null
   shipping_cost?: number | null
   status?: DeliveryStatus
   keterangan?: string | null

@@ -39,6 +39,7 @@ const deliverySchema = z.object({
   resi_no: z.string().trim().min(1, 'No. Resi wajib diisi.').max(100, 'Maksimal 100 karakter.'),
   estimasi: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Estimasi wajib dipilih.'),
   tujuan: z.string().trim().min(1, 'Tujuan/Kota wajib diisi.').max(150, 'Maksimal 150 karakter.'),
+  pic: z.string().trim().max(100, 'Maksimal 100 karakter.').optional(),
   shipping_cost: z
     .string()
     .trim()
@@ -65,6 +66,7 @@ const emptyValues: FormValues = {
   resi_no: '',
   estimasi: '',
   tujuan: '',
+  pic: '',
   shipping_cost: '',
   status: 'DELIVER',
   keterangan: '',
@@ -90,6 +92,7 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
         resi_no: delivery.resi_no,
         estimasi: delivery.estimasi,
         tujuan: delivery.tujuan,
+        pic: delivery.pic ?? '',
         shipping_cost: delivery.shipping_cost !== null ? String(delivery.shipping_cost) : '',
         status: delivery.status,
         keterangan: delivery.keterangan ?? '',
@@ -109,6 +112,7 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
       const payload = {
         ...values,
         reference_no: values.reference_no?.trim() ? values.reference_no.trim() : null,
+        pic: values.pic?.trim() ? values.pic.trim() : null,
         shipping_cost: parsedCost,
         keterangan: values.keterangan?.trim() ? values.keterangan.trim() : null,
       }
@@ -257,6 +261,19 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
             </div>
 
             <div className="flex flex-col gap-1.5">
+              <Label htmlFor="pic">PIC</Label>
+              <Input
+                id="pic"
+                placeholder="Contoh: Budi (opsional)"
+                aria-invalid={Boolean(errors.pic)}
+                {...form.register('pic')}
+              />
+              {errors.pic && (
+                <p className="text-xs text-destructive">{errors.pic.message}</p>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="shipping_cost">Biaya Pengiriman (Rp)</Label>
               <Input
                 id="shipping_cost"
@@ -272,7 +289,7 @@ export function DeliveryFormDialog({ open, onOpenChange, delivery }: DeliveryFor
               )}
             </div>
 
-            <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <div className="flex flex-col gap-1.5">
               <Label>
                 Status <span className="text-destructive">*</span>
               </Label>
