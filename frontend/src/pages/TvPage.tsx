@@ -26,25 +26,25 @@ function TvColumnHeader({
   return (
     <div
       className={cn(
-        'flex items-center justify-between rounded-t-[19px] px-7 py-5',
+        'flex items-center justify-between rounded-t-[19px] px-5 py-4 2xl:px-7 2xl:py-5',
         tone === 'blue' ? 'bg-[#ebf2ff] text-[#19459c]' : 'bg-[#e7f8ee] text-[#166534]',
       )}
     >
       <div>
-        <h2 className="text-[32px] font-bold leading-tight">{title}</h2>
-        <p className="text-lg font-medium opacity-85">{subtitle}</p>
+        <h2 className="text-2xl font-bold leading-tight 2xl:text-[32px]">{title}</h2>
+        <p className="text-sm font-medium opacity-85 2xl:text-lg">{subtitle}</p>
       </div>
-      <div className="text-5xl font-bold tracking-tight tabular-nums">{count}</div>
+      <div className="text-4xl font-bold tracking-tight tabular-nums 2xl:text-5xl">{count}</div>
     </div>
   )
 }
 
 function TvColumnTableHeader() {
   return (
-    <div className="grid grid-cols-12 border-b border-border bg-muted/40 px-7 py-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-      <div className="col-span-4">Referensi / Project</div>
-      <div className="col-span-5">Tujuan / No. Resi</div>
-      <div className="col-span-3">Estimasi</div>
+    <div className="grid grid-cols-3 gap-4 border-b border-border bg-muted/40 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground 2xl:px-7 2xl:py-3 2xl:text-sm">
+      <div>Referensi / Project</div>
+      <div>Tujuan / No. Resi</div>
+      <div>Estimasi / Keterangan</div>
     </div>
   )
 }
@@ -59,44 +59,50 @@ function TvDeliveryRow({
   return (
     <div
       className={cn(
-        'grid grid-cols-12 items-center border-b border-border px-7 py-5 last:border-b-0',
+        'grid grid-cols-3 items-start gap-4 border-b border-border px-5 py-4 last:border-b-0 2xl:px-7 2xl:py-5',
         item.is_late && 'bg-[#fdf3f2]',
       )}
     >
-      <div className="col-span-4 flex flex-col gap-1 pr-3">
-        <span className="truncate text-[22px] font-bold leading-snug text-[#46566b]">
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="break-words text-base font-bold leading-snug text-[#142033] xl:text-lg 2xl:text-[21px]">
           {item.reference_no || '-'}
         </span>
-        <span className="truncate text-lg font-medium text-muted-foreground">{item.project}</span>
+        <span className="break-words text-sm font-medium leading-snug text-[#46566b] xl:text-base 2xl:text-lg">
+          {item.project}
+        </span>
       </div>
 
-      <div className="col-span-5 flex flex-col gap-1 pr-3">
-        <span className="truncate text-[32px] font-bold leading-tight text-[#142033]">
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="break-words text-xl font-bold leading-tight text-[#142033] xl:text-2xl 2xl:text-[30px]">
           {item.tujuan}
         </span>
-        <span className="truncate text-xl font-semibold text-[#46566b]">{item.resi_no}</span>
+        <span className="break-all text-sm font-semibold leading-snug text-[#46566b] xl:text-base 2xl:text-xl">
+          {item.resi_no}
+        </span>
       </div>
 
-      <div className="col-span-3 flex flex-col items-start gap-1">
+      <div className="flex min-w-0 flex-col items-start gap-1.5">
         <span
           className={cn(
-            'text-[22px] font-semibold leading-snug',
+            'text-base font-semibold leading-snug xl:text-lg 2xl:text-[21px]',
             item.is_late ? 'text-[#9e2d24]' : 'text-[#142033]',
           )}
         >
           {formatDateShort(item.estimasi)}
         </span>
-        {item.is_late && (
-          <span className="inline-flex items-center rounded-md bg-[#fbece9] px-2.5 py-0.5 text-base font-semibold text-[#9e2d24]">
-            Terlambat
-          </span>
-        )}
-        {isDelivered && (
-          <span className="inline-flex items-center rounded-md bg-[#e7f8ee] px-2.5 py-0.5 text-base font-semibold text-[#166534]">
-            Redy To Install
-          </span>
-        )}
-        <span className="line-clamp-2 text-base font-medium text-[#46566b]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {item.is_late && (
+            <span className="inline-flex items-center rounded-md bg-[#fbece9] px-2.5 py-0.5 text-xs font-semibold text-[#9e2d24] 2xl:text-sm">
+              Terlambat
+            </span>
+          )}
+          {isDelivered && (
+            <span className="inline-flex items-center rounded-md bg-[#e7f8ee] px-2.5 py-0.5 text-xs font-semibold text-[#166534] 2xl:text-sm">
+              Redy To Install
+            </span>
+          )}
+        </div>
+        <span className="break-words text-sm font-medium leading-snug text-[#46566b] 2xl:text-base">
           {item.keterangan?.trim() || '-'}
         </span>
       </div>
@@ -127,7 +133,7 @@ function TvKanbanColumn({
 
       <div className="flex flex-1 flex-col">
         {visibleItems.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center py-20 text-xl font-medium text-muted-foreground">
+          <div className="flex flex-1 items-center justify-center py-20 text-lg font-medium text-muted-foreground 2xl:text-xl">
             Tidak ada pengiriman
           </div>
         ) : (
@@ -140,7 +146,7 @@ function TvKanbanColumn({
               />
             ))}
             {hiddenCount > 0 && (
-              <div className="mt-auto border-t border-border bg-muted/30 px-7 py-3 text-base font-semibold text-muted-foreground">
+              <div className="mt-auto border-t border-border bg-muted/30 px-5 py-3 text-sm font-semibold text-muted-foreground 2xl:px-7 2xl:text-base">
                 +{hiddenCount} lainnya
               </div>
             )}
@@ -164,38 +170,40 @@ export function TvPage() {
   const generatedTime = data?.generated_at ? formatTimeShortWib(data.generated_at) : '--:--'
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[#f5f7fa] px-10 py-8 text-[#142033]">
+    <div className="flex min-h-screen flex-col justify-between bg-[#f5f7fa] px-6 py-5 text-[#142033] 2xl:px-10 2xl:py-7">
       {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xl font-bold text-[#19459c]">Delivery Tracker</p>
-          <h1 className="text-5xl font-bold tracking-tight text-[#142033]">Delivery Tracker</h1>
-          <p className="mt-1 text-xl font-medium text-[#46566b]">
+          <p className="text-base font-bold text-[#19459c] 2xl:text-xl">Delivery Tracker</p>
+          <h1 className="text-3xl font-bold tracking-tight text-[#142033] xl:text-4xl 2xl:text-5xl">
+            Delivery Tracker
+          </h1>
+          <p className="mt-0.5 text-base font-medium text-[#46566b] 2xl:text-xl">
             Cuplikan · {totalSnapshot} pengiriman
           </p>
         </div>
 
         <div className="flex flex-col items-end">
           {isError && (
-            <div className="mb-2 inline-flex items-center gap-2 rounded-lg bg-[#fbece9] px-3 py-1 text-sm font-semibold text-[#9e2d24]">
+            <div className="mb-1.5 inline-flex items-center gap-2 rounded-lg bg-[#fbece9] px-3 py-1 text-sm font-semibold text-[#9e2d24]">
               <WifiOff className="size-4" />
               Koneksi terputus, mencoba lagi
             </div>
           )}
           <div className="flex items-baseline gap-2">
-            <span className="text-5xl font-semibold tracking-tight tabular-nums text-[#142033]">
+            <span className="text-4xl font-semibold tracking-tight tabular-nums text-[#142033] 2xl:text-5xl">
               {formatClockWib(now)}
             </span>
-            <span className="text-xl font-bold text-[#46566b]">WIB</span>
+            <span className="text-lg font-bold text-[#46566b] 2xl:text-xl">WIB</span>
           </div>
-          <p className="mt-1 text-xl font-medium capitalize text-[#46566b]">
+          <p className="mt-0.5 text-base font-medium capitalize text-[#46566b] 2xl:text-xl">
             {formatDateLongJakarta(now)}
           </p>
         </div>
       </header>
 
       {/* Two Kanban Columns */}
-      <main className="my-6 grid flex-1 grid-cols-1 gap-7 xl:grid-cols-2">
+      <main className="my-5 grid flex-1 grid-cols-1 gap-5 lg:grid-cols-2 2xl:gap-7">
         <TvKanbanColumn
           title="Dalam perjalanan"
           subtitle={`${data?.deliver.late_count ?? 0} pengiriman terlambat`}
@@ -213,7 +221,7 @@ export function TvPage() {
       </main>
 
       {/* Footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 text-base font-medium text-[#46566b]">
+      <footer className="flex flex-wrap items-center justify-between gap-4 text-sm font-medium text-[#46566b] 2xl:text-base">
         <span>Cuplikan data per {generatedTime} WIB</span>
         <span>Interval penyegaran: {data?.interval_seconds ?? 15} detik</span>
       </footer>
