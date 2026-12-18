@@ -96,7 +96,7 @@ function TvDeliveryRow({
           )}
           {isDelivered && (
             <span className="inline-flex items-center rounded-md bg-[#e7f8ee] px-2.5 py-0.5 text-xs font-semibold text-[#166534] 2xl:text-sm">
-              Redy To Install
+              Ready To Install
             </span>
           )}
         </div>
